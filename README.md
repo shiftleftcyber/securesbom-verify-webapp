@@ -84,9 +84,9 @@ Deployments also publish this site's own SBOM, signed in CI with the ShiftLeftCy
 
 ## Deployment
 
-`.github/workflows/deploy.yml` deploys `main` to QA and `v*.*.*` tags to production through the shared [`supply-chain-workflows`](https://github.com/shiftleftcyber/supply-chain-workflows). Telemetry posts to `/v1/*`, which Firebase Hosting rewrites to the ingest service. Security headers, including the Content Security Policy, are in `firebase.json`.
+`.github/workflows/deploy.yml` deploys pushes to `main` to QA, and production through a reviewed manual dispatch from `main` (protected `prod` environment), using the shared [`supply-chain-workflows`](https://github.com/shiftleftcyber/supply-chain-workflows). Telemetry posts to `/v1/*`, which Firebase Hosting rewrites to the ingest service. Security headers, including the Content Security Policy, are in `firebase.json`.
 
-Repository variables: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_DEPLOY_SERVICE_ACCOUNT`, `KEY_REGISTRY_URL`, `GA_MEASUREMENT_ID`, `SIGNUP_URL`, `SECURE_SBOM_SIGNING_KEY_ID`. Secret: `SECURE_SBOM_API_KEY`. The GitHub environments are `qa` and `prod`.
+Repository variables: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_QA_DEPLOY_SERVICE_ACCOUNT`, `FIREBASE_PROD_DEPLOY_SERVICE_ACCOUNT`, `KEY_REGISTRY_URL`, `GA_MEASUREMENT_ID`, `SIGNUP_URL`, `SECURE_SBOM_SIGNING_KEY_ID`. Secret: `SECURE_SBOM_API_KEY`. The GitHub environments are `qa` and `prod`.
 
 ## License
 

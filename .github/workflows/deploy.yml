@@ -26,7 +26,7 @@ jobs:
       secure-sbom-api-key: ${{ secrets.SECURE_SBOM_API_KEY }}
 
   deploy-qa:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: sbom
     permissions:
       contents: read
@@ -44,11 +44,11 @@ jobs:
       firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
       hosting-site: securesbom-verify-qa
       workload-identity-provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
-      service-account: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+      service-account: ${{ vars.FIREBASE_QA_DEPLOY_SERVICE_ACCOUNT }}
       evidence-artifact-name: site-sbom
 
   deploy-prod:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: sbom
     permissions:
       contents: read
@@ -67,5 +67,5 @@ jobs:
       firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
       hosting-site: securesbom-verify-prod
       workload-identity-provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
-      service-account: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+      service-account: ${{ vars.FIREBASE_PROD_DEPLOY_SERVICE_ACCOUNT }}
       evidence-artifact-name: site-sbom
