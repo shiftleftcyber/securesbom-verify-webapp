@@ -1,0 +1,148 @@
+{
+  "samples": [
+    {
+      "id": "cyclonedx-embedded",
+      "group": "Signed SBOMs",
+      "title": "CycloneDX 1.6, embedded signature",
+      "lesson": "The signature travels inside the SBOM and names its key, so the signer can be looked up.",
+      "expect": "registered",
+      "mode": "cyclonedx-embedded",
+      "tags": [
+        "CycloneDX",
+        "Embedded"
+      ],
+      "files": {
+        "sbom": "samples/cyclonedx-embedded/sbom.json"
+      },
+      "testKey": "samples/cyclonedx-embedded/test-key.pem"
+    },
+    {
+      "id": "cyclonedx-detached",
+      "group": "Signed SBOMs",
+      "title": "CycloneDX 1.6, detached signature",
+      "lesson": "The SBOM stays untouched; the JSON signature object is shipped next to it.",
+      "expect": "registered",
+      "mode": "cyclonedx-detached",
+      "tags": [
+        "CycloneDX",
+        "Detached"
+      ],
+      "files": {
+        "sbom": "samples/cyclonedx-detached/sbom.json",
+        "signature": "samples/cyclonedx-detached/signature.jsf.json"
+      },
+      "testKey": "samples/cyclonedx-detached/test-key.pem"
+    },
+    {
+      "id": "aibom-embedded",
+      "group": "Signed SBOMs",
+      "title": "AI-SBOM, embedded signature",
+      "lesson": "AI-SBOMs carry the author signature in metadata.sbomAuthorSignature.",
+      "expect": "registered",
+      "mode": "aibom-embedded",
+      "tags": [
+        "AI-SBOM",
+        "Embedded"
+      ],
+      "files": {
+        "sbom": "samples/aibom-embedded/sbom.json"
+      },
+      "testKey": "samples/aibom-embedded/test-key.pem"
+    },
+    {
+      "id": "spdx-detached",
+      "group": "Signed SBOMs",
+      "title": "SPDX 2.3, detached signature",
+      "lesson": "SPDX has no signature field, so the signature is a separate file. You supply the key or key id.",
+      "expect": "registered",
+      "mode": "spdx-detached",
+      "tags": [
+        "SPDX",
+        "Detached"
+      ],
+      "keyId": "b28a8abe-a794-4221-8e9c-f13c5fe39844",
+      "files": {
+        "sbom": "samples/spdx-detached/sbom.json",
+        "signature": "samples/spdx-detached/signature.sig"
+      },
+      "testKey": "samples/spdx-detached/test-key.pem"
+    },
+    {
+      "id": "lesson-reformatted",
+      "group": "Lessons",
+      "title": "Reformatted, still valid",
+      "lesson": "Whitespace and key order changed after signing. Canonicalization (RFC 8785) means the signature still holds.",
+      "expect": "registered",
+      "mode": "cyclonedx-embedded",
+      "tags": [
+        "Canonicalization"
+      ],
+      "files": {
+        "sbom": "samples/lesson-reformatted/sbom.json"
+      },
+      "testKey": "samples/lesson-reformatted/test-key.pem"
+    },
+    {
+      "id": "lesson-tampered",
+      "group": "Lessons",
+      "title": "Tampered after signing",
+      "lesson": "One component version was changed after signing. Any content change breaks the signature.",
+      "expect": "invalid",
+      "mode": "cyclonedx-embedded",
+      "tags": [
+        "Tampering"
+      ],
+      "files": {
+        "sbom": "samples/lesson-tampered/sbom.json"
+      },
+      "testKey": "samples/lesson-tampered/test-key.pem"
+    },
+    {
+      "id": "lesson-unsigned",
+      "group": "Lessons",
+      "title": "Unsigned SBOM",
+      "lesson": "Nothing proves who produced this SBOM or that it was not changed on the way to you.",
+      "expect": "unsigned",
+      "mode": "cyclonedx-embedded",
+      "tags": [
+        "Unsigned"
+      ],
+      "files": {
+        "sbom": "samples/lesson-unsigned/sbom.json"
+      },
+      "testKey": "samples/lesson-unsigned/test-key.pem"
+    },
+    {
+      "id": "lesson-wrong-key",
+      "group": "Lessons",
+      "title": "Wrong public key",
+      "lesson": "The SBOM and signature are intact, but the key you were given is not the one that signed it.",
+      "expect": "invalid",
+      "mode": "spdx-detached",
+      "tags": [
+        "Keys"
+      ],
+      "files": {
+        "sbom": "samples/lesson-wrong-key/sbom.json",
+        "signature": "samples/lesson-wrong-key/signature.sig",
+        "key": "samples/lesson-wrong-key/public-key.pem"
+      },
+      "testKey": "samples/lesson-wrong-key/test-key.pem"
+    },
+    {
+      "id": "lesson-self-asserted",
+      "group": "Lessons",
+      "title": "Self-asserted key",
+      "lesson": "The signature checks out, but only against a key embedded in the document. An attacker could swap both.",
+      "expect": "self-asserted",
+      "mode": "cyclonedx-embedded",
+      "tags": [
+        "Keys"
+      ],
+      "files": {
+        "sbom": "samples/lesson-self-asserted/sbom.json"
+      },
+      "testKey": "samples/lesson-self-asserted/test-key.pem"
+    }
+  ]
+}

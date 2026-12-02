@@ -1,32 +1,92 @@
 # SecureSBOM Verify
 
-Free, browser-based SBOM signature verification by [ShiftLeftCyber](https://shiftleftcyber.io) SecureSBOM. Coming soon at `verify.securesbom.com`.
+Free, browser-based SBOM signature verification by [ShiftLeftCyber](https://shiftleftcyber.io) SecureSBOM, served at `verify.securesbom.com`.
 
 Drop in a signed SBOM and see whether it is cryptographically valid, and who signed it. Then edit it and watch the signature break.
 
 ## Your SBOM never leaves your browser
 
-Verification runs entirely on your device. The tool uses the open-source [`securesbom-verifier`](https://github.com/shiftleftcyber/securesbom-verifier) compiled to WebAssembly: the same verifier used by the SecureSBOM API and CLI. This repository is open source so you can check exactly what the page does and what it sends.
+Verification runs entirely on your device, in a Web Worker, using the open-source [`securesbom-verifier`](https://github.com/shiftleftcyber/securesbom-verifier) compiled to WebAssembly. It is the same verifier the SecureSBOM API and CLI use. This repository is open source so you can check exactly what the page does and what it sends.
 
 The only network requests are:
 
-- **Public key lookup.** If the SBOM references a SecureSBOM key id and you haven't supplied a key, the page fetches that public key from the SecureSBOM key registry. Only the key id is sent.
-- **Anonymous usage statistics.** Structural metadata such as format, spec version and component counts, plus the verification result. Never component names, product or supplier names, or SBOM content.
-- **Google Analytics**, subject to your consent.
+- **Public key lookup.** If the SBOM references a SecureSBOM key id and you have not supplied a key, the page fetches that public key from the SecureSBOM key registry. Only the key id is sent.
+- **Anonymous usage statistics** (`src/telemetry/telemetry.ts`). Structural metadata such as format, spec version, component counts and package ecosystems, plus the verification result. Never component, product, supplier or author names, and never SBOM content. See `src/verifier/metadata.ts` for the exact fields.
+- **Google Analytics**, only after you accept the consent banner.
+- **Email**, only if you fill in the "notify me" form.
 
-## Supported formats (initial release)
+## Supported formats
 
-| Format | Embedded signature | Detached signature |
-|---|---|---|
-| CycloneDX 1.x JSON | ✅ | ✅ |
-| AI-SBOM | ✅ | — |
-| SPDX 2.2 / 2.3 JSON | — | ✅ |
+| Format              | Embedded signature                | Detached signature      |
+| ------------------- | --------------------------------- | ----------------------- |
+| CycloneDX 1.x JSON  | ✅ `signature` (JSF)              | ✅ JSF signature object |
+| AI-SBOM             | ✅ `metadata.sbomAuthorSignature` | —                       |
+| SPDX 2.2 / 2.3 JSON | —                                 | ✅ base64 signature     |
 
-SPDX 3, digest and attestation verification are planned.
+Signatures must use SecureSBOM's v2 scheme: RFC 8785 canonical JSON, ES256. SPDX 3, digest and attestation verification are planned.
 
-## Status
+## Results
 
-Early development. Code will land here soon.
+Results separate **integrity** (the bytes match the signature) from **identity** (whose key it is):
+
+| Result                                           | Meaning                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| Verified: signed by _org_                        | Valid, and the key is registered with SecureSBOM to that organisation |
+| Valid for the key you provided                   | Valid; identity depends on where you got the key                      |
+| Valid, demo key                                  | Valid, but anyone can sign with the public demo key                   |
+| Valid, self-asserted key                         | Valid only against a key embedded in the document                     |
+| Signature does not match                         | Modified after signing, or signed by a different key                  |
+| Unsigned / needs a key / unsupported / malformed | Self-explanatory                                                      |
+
+## Run it locally
+
+Requirements: Node 24 (see `.nvmrc`) and, until the WASM release is published, Go 1.25 to build the verifier.
+
+```bash
+npm ci
+
+# Get the verifier WASM into public/verifier/ (git-ignored). Either:
+VERIFIER_SRC=../securesbom-verifier npm run verifier:build   # build from a local checkout with WASM support
+npm run verifier:fetch                                       # or download the release pinned in verifier.lock.json
+
+npm run dev          # http://localhost:5173
+```
+
+The dev server proxies `/registry` to the production SecureSBOM key registry, so registered-signer lookups work locally without CORS. Copy `.env.example` to `.env.local` to change endpoints, enable GA, or point telemetry at a local ingest service.
+
+Checks:
+
+```bash
+npm run lint
+npm run format:check
+npm test
+npm run build             # typecheck + production build (no verifier download)
+npm run samples:verify    # verify every gallery sample with the WASM verifier in Node
+npm run preview           # serve the production build on http://localhost:4173
+```
+
+## Samples
+
+The gallery in `public/samples/` is generated by `npm run samples:generate` from `fixtures/`:
+
+- `fixtures/registered/`: real signatures by ShiftLeftCyber's registered key.
+- `fixtures/unsigned/`: source SBOMs for the demo-key set.
+- `fixtures/demo/`: produced by `npm run samples:sign` with `SECURESBOM_API_KEY` and `SECURESBOM_DEMO_KEY_ID`. It signs every unsigned fixture with the shared demo key through the SecureSBOM API.
+
+Lesson samples (reformatted, tampered, unsigned, wrong key, self-asserted) are derived from those. CI verifies every sample against the pinned verifier.
+
+Deployments also publish this site's own SBOM, signed in CI with the ShiftLeftCyber production key, at `/.well-known/sbom/`. The gallery shows it when present.
+
+## Updating the verifier
+
+1. Release `securesbom-verifier` (its release assets include `securesbom-verifier.wasm` and `wasm_exec.js`).
+2. Set `version` in `verifier.lock.json`, run `node scripts/verifier.mjs pin`, review the digests, and commit.
+
+## Deployment
+
+`.github/workflows/deploy.yml` deploys `main` to QA and `v*.*.*` tags to production through the shared [`supply-chain-workflows`](https://github.com/shiftleftcyber/supply-chain-workflows). Telemetry posts to `/v1/*`, which Firebase Hosting rewrites to the ingest service. Security headers, including the Content Security Policy, are in `firebase.json`.
+
+Repository variables: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_DEPLOY_SERVICE_ACCOUNT`, `KEY_REGISTRY_URL`, `GA_MEASUREMENT_ID`, `SIGNUP_URL`, `SECURE_SBOM_SIGNING_KEY_ID`. Secret: `SECURE_SBOM_API_KEY`. The GitHub environments are `qa` and `prod`.
 
 ## License
 

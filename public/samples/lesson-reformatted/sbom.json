@@ -1,0 +1,53 @@
+{
+    "version": 1,
+    "specVersion": "1.6",
+    "signature": {
+        "publicKey": {
+            "y": "FzjW3iOqvUQ9jePuzLUI3XndAhAUqn564oFzQCm3p5k",
+            "x": "gyF2yWrfKgdMGM-l6IqU04xY6nRi3ltJCmZK1-q-K68",
+            "crv": "P-256",
+            "kty": "EC"
+        },
+        "keyId": "b28a8abe-a794-4221-8e9c-f13c5fe39844",
+        "value": "MEUCIQD0VlI_qvGvNIIOIacXqKdKHUk9FwDh5J3B4xcop-ubSQIgKTIAtJez5nHsjkUR_at6ra5PAhfnkIu8mHGClV5lQng",
+        "algorithm": "ES256"
+    },
+    "serialNumber": "urn:uuid:123e4567-e89b-12d3-a456-426614174000",
+    "metadata": {
+        "tools": [
+            {
+                "version": "1.0.0",
+                "vendor": "ACME Corp",
+                "name": "SBOM Generator"
+            }
+        ],
+        "timestamp": "2024-10-22T12:00:00Z",
+        "component": {
+            "version": "1.0.0",
+            "type": "application",
+            "name": "Example Application"
+        }
+    },
+    "dependencies": [
+        {
+            "ref": "pkg:maven/org.example/example-library@2.0.0",
+            "dependsOn": []
+        }
+    ],
+    "components": [
+        {
+            "version": "2.0.0",
+            "type": "library",
+            "purl": "pkg:maven/org.example/example-library@2.0.0",
+            "name": "example-library",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        }
+    ],
+    "bomFormat": "CycloneDX"
+}
