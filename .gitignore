@@ -5,3 +5,7 @@ dist/
 .env*
 !.env.example
 coverage/
+.vite/
+node_modules/.tmp/
+# Downloaded or locally built verifier (see scripts/verifier.mjs)
+public/verifier/

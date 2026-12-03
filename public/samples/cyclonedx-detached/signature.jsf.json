@@ -1,0 +1,11 @@
+{
+  "algorithm": "ES256",
+  "value": "MEUCIQD0VlI_qvGvNIIOIacXqKdKHUk9FwDh5J3B4xcop-ubSQIgKTIAtJez5nHsjkUR_at6ra5PAhfnkIu8mHGClV5lQng",
+  "keyId": "b28a8abe-a794-4221-8e9c-f13c5fe39844",
+  "publicKey": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "gyF2yWrfKgdMGM-l6IqU04xY6nRi3ltJCmZK1-q-K68",
+    "y": "FzjW3iOqvUQ9jePuzLUI3XndAhAUqn564oFzQCm3p5k"
+  }
+}

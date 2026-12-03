@@ -1,0 +1,61 @@
+{
+  "name": "@shiftleftcyber/securesbom-verify-webapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && npm run build-only",
+    "build-only": "vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --build --force",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verifier:fetch": "node scripts/verifier.mjs fetch",
+    "verifier:build": "node scripts/verifier.mjs build",
+    "samples:generate": "node scripts/generate-samples.mjs",
+    "samples:sign": "node scripts/sign-samples.mjs",
+    "samples:verify": "node scripts/verify-samples.mjs",
+    "build:release": "npm run verifier:fetch && npm run samples:verify && npm run build"
+  },
+  "dependencies": {
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/merge": "^6.13.0",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lucide/vue": "^1.86.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "codemirror": "^6.0.2",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@tsconfig/node20": "^20.1.11",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^22.20.7",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "@vue/tsconfig": "^0.9.1",
+    "canonicalize": "^2.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "^9.33.0",
+    "globals": "^15.15.0",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
+  }
+}

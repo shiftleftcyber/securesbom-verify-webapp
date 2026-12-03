@@ -1,0 +1,6 @@
+public/verifier/
+public/samples/
+fixtures/
+dist/
+coverage/
+package-lock.json
