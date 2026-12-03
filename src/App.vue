@@ -11,6 +11,7 @@ import SampleGallery from '@/components/SampleGallery.vue'
 import VerdictCard from '@/components/VerdictCard.vue'
 import { useVerification } from '@/composables/useVerification'
 import { config, withUtm } from '@/config'
+import { consentRequired, gaEnabled, reopenConsent } from '@/telemetry/ga'
 import { warmUpVerifier } from '@/verifier/wasmClient'
 
 // CodeMirror is the bulk of the bundle; load it after first paint.
@@ -20,6 +21,9 @@ const SbomEditor = defineAsyncComponent(
 
 const { sbomText, original, edited, reset } = useVerification()
 const showDiff = ref(false)
+const usageNotice = gaEnabled
+  ? 'We collect anonymous usage statistics, never SBOM contents, and use Google Analytics to understand how people use this site.'
+  : 'We collect anonymous usage statistics, never SBOM contents.'
 const verifierSection = ref<HTMLElement>()
 
 const scrollToVerifier = () =>
@@ -174,12 +178,34 @@ onMounted(() => {
       <div
         class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-ink-600 sm:flex-row sm:items-center sm:justify-between"
       >
-        <p>
-          Verification runs locally with the open-source
-          <a :href="config.verifierRepoUrl" class="text-action-700 underline"
-            >securesbom-verifier</a
-          >. We collect anonymous usage statistics, never SBOM contents.
-        </p>
+        <div class="space-y-1">
+          <p>
+            Verification runs locally with the open-source
+            <a :href="config.verifierRepoUrl" class="text-action-700 underline"
+              >securesbom-verifier</a
+            >.
+          </p>
+          <p>{{ usageNotice }}</p>
+          <p
+            v-if="config.privacyUrl || consentRequired"
+            class="flex flex-wrap gap-x-4"
+          >
+            <a
+              v-if="config.privacyUrl"
+              :href="config.privacyUrl"
+              class="text-action-700 underline"
+              >Privacy</a
+            >
+            <button
+              v-if="consentRequired"
+              type="button"
+              class="text-action-700 underline"
+              @click="reopenConsent"
+            >
+              Analytics settings
+            </button>
+          </p>
+        </div>
         <div class="flex gap-4">
           <a
             :href="config.repoUrl"

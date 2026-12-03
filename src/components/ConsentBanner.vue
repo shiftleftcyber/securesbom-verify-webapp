@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { consent, gaEnabled, setConsent } from '@/telemetry/ga'
+import { consent, consentRequired, setConsent } from '@/telemetry/ga'
 </script>
 
 <template>
   <div
-    v-if="gaEnabled && consent === 'unset'"
+    v-if="consentRequired && consent === 'unset'"
     class="no-print fixed inset-x-4 bottom-4 z-20 mx-auto max-w-xl rounded-xl border border-border-200 bg-white p-4 shadow-lg"
     role="dialog"
     aria-label="Analytics consent"

@@ -12,7 +12,7 @@ The only network requests are:
 
 - **Public key lookup.** If the SBOM references a SecureSBOM key id and you have not supplied a key, the page fetches that public key from the SecureSBOM key registry. Only the key id is sent.
 - **Anonymous usage statistics** (`src/telemetry/telemetry.ts`). Structural metadata such as format, spec version, component counts and package ecosystems, plus the verification result. Never component, product, supplier or author names, and never SBOM content. See `src/verifier/metadata.ts` for the exact fields.
-- **Google Analytics**, only after you accept the consent banner.
+- **Google Analytics**, to understand how people use the site. Visitors whose browser time zone is in the EU/EEA, the UK or Switzerland (or unknown) are asked first, and GA loads only after they accept; everyone else sees a notice in the footer. Google Consent Mode also defaults to no analytics cookies for those countries as a backstop.
 - **Email**, only if you fill in the "notify me" form.
 
 ## Supported formats
@@ -86,7 +86,7 @@ Deployments also publish this site's own SBOM, signed in CI with the ShiftLeftCy
 
 `.github/workflows/deploy.yml` deploys pushes to `main` to QA, and production through a reviewed manual dispatch from `main` (protected `prod` environment), using the shared [`supply-chain-workflows`](https://github.com/shiftleftcyber/supply-chain-workflows). Telemetry posts to `/v1/*`, which Firebase Hosting rewrites to the ingest service. Security headers, including the Content Security Policy, are in `firebase.json`.
 
-Repository variables: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_QA_DEPLOY_SERVICE_ACCOUNT`, `FIREBASE_PROD_DEPLOY_SERVICE_ACCOUNT`, `KEY_REGISTRY_URL`, `GA_MEASUREMENT_ID`, `SIGNUP_URL`, `SECURE_SBOM_SIGNING_KEY_ID`. Secret: `SECURE_SBOM_API_KEY`. The GitHub environments are `qa` and `prod`.
+Repository variables: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_QA_DEPLOY_SERVICE_ACCOUNT`, `FIREBASE_PROD_DEPLOY_SERVICE_ACCOUNT`, `KEY_REGISTRY_URL`, `GA_MEASUREMENT_ID`, `SIGNUP_URL`, `PRIVACY_URL`, `SECURE_SBOM_SIGNING_KEY_ID`. Secret: `SECURE_SBOM_API_KEY`. The GitHub environments are `qa` and `prod`.
 
 ## License
 

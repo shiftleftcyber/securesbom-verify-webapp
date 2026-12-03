@@ -8,6 +8,7 @@ export const config = {
   ingestUrl: (env.VITE_INGEST_URL || '').replace(/\/+$/, ''),
   gaMeasurementId: env.VITE_GA_MEASUREMENT_ID || '',
   signupUrl: env.VITE_SIGNUP_URL || 'https://app.securesbom.com/sign-in',
+  privacyUrl: env.VITE_PRIVACY_URL || '',
   maxSbomBytes: 25 * 1024 * 1024,
   repoUrl: 'https://github.com/shiftleftcyber/securesbom-verify-webapp',
   verifierRepoUrl: 'https://github.com/shiftleftcyber/securesbom-verifier',
