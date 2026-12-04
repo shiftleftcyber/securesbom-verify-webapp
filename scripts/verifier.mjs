@@ -19,8 +19,9 @@ const localMarker = path.join(outDir, '.local-build')
 
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
+// Release asset names that differ from the local file name.
 const assetUrl = (file) =>
-  `https://github.com/${lock.repository}/releases/download/${lock.version}/${file}`
+  `https://github.com/${lock.repository}/releases/download/${lock.version}/${lock.assets?.[file] ?? file}`
 
 async function download(file) {
   const res = await fetch(assetUrl(file), { redirect: 'follow' })

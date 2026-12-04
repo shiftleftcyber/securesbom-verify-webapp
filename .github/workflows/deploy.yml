@@ -1,13 +1,13 @@
 name: Deploy
 
-# main deploys to QA; release tags deploy to production. Both publish this
-# site's own signed SBOM at /.well-known/sbom/.
+# Pushes to main deploy to QA. Production is deployed by running this
+# workflow manually from main. Both publish this site's own signed SBOM at
+# /.well-known/sbom/.
 on:
   push:
     branches:
       - main
-    tags:
-      - 'v*.*.*'
+  workflow_dispatch:
 
 permissions: {}
 

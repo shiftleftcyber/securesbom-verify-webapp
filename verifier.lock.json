@@ -1,8 +1,11 @@
 {
   "repository": "shiftleftcyber/securesbom-verifier",
-  "version": "v1.1.0",
+  "version": "v1.2.0",
+  "assets": {
+    "securesbom-verifier.wasm": "securesbom-verifier.wasm.wasm"
+  },
   "files": {
-    "securesbom-verifier.wasm": null,
-    "wasm_exec.js": null
+    "securesbom-verifier.wasm": "e95b1dfb9ab88f3aacd648ab7109b922ace79e4993126b029aff8664aad95675",
+    "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
   }
 }
