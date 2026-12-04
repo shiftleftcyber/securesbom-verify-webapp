@@ -82,6 +82,8 @@ Deployments also publish this site's own SBOM, signed in CI with the ShiftLeftCy
 1. Release `securesbom-verifier` (its release assets include `securesbom-verifier.wasm` and `wasm_exec.js`).
 2. Set `version` in `verifier.lock.json`, run `node scripts/verifier.mjs pin`, review the digests, and commit.
 
+v1.2.0 published the WebAssembly build as `securesbom-verifier.wasm.wasm`, so `assets` in `verifier.lock.json` maps the local name to that release asset. Remove the mapping when moving to a release that publishes `securesbom-verifier.wasm`.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` deploys pushes to `main` to QA, and production through a reviewed manual dispatch from `main` (protected `prod` environment), using the shared [`supply-chain-workflows`](https://github.com/shiftleftcyber/supply-chain-workflows). Telemetry posts to `/v1/*`, which Firebase Hosting rewrites to the ingest service. Security headers, including the Content Security Policy, are in `firebase.json`.
