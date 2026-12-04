@@ -43,7 +43,7 @@ jobs:
         VITE_SIGNUP_URL=${{ vars.SIGNUP_URL }}
         VITE_PRIVACY_URL=${{ vars.PRIVACY_URL }}
       firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
-      hosting-site: securesbom-verify-qa
+      hosting-site: sbom-verify-qa
       workload-identity-provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
       service-account: ${{ vars.FIREBASE_QA_DEPLOY_SERVICE_ACCOUNT }}
       evidence-artifact-name: site-sbom
@@ -67,7 +67,7 @@ jobs:
         VITE_SIGNUP_URL=${{ vars.SIGNUP_URL }}
         VITE_PRIVACY_URL=${{ vars.PRIVACY_URL }}
       firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
-      hosting-site: securesbom-verify-prod
+      hosting-site: sbom-verify-prod
       workload-identity-provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
       service-account: ${{ vars.FIREBASE_PROD_DEPLOY_SERVICE_ACCOUNT }}
       evidence-artifact-name: site-sbom
