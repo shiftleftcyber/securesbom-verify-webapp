@@ -23,9 +23,9 @@ jobs:
       required-only: true
       file-prefix: securesbom-verify-webapp
       artifact-name: site-sbom
-    # Environment secrets reach a reusable workflow only through inherit. The
-    # called workflow is our own and reads only SECURE_SBOM_API_KEY.
-    secrets: inherit # zizmor: ignore[secrets-inherit]
+    # Replaced by the qa environment's secret inside the workflow.
+    secrets:
+      SECURE_SBOM_API_KEY: ${{ secrets.SECURE_SBOM_API_KEY }}
 
   sbom-prod:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -38,9 +38,9 @@ jobs:
       required-only: true
       file-prefix: securesbom-verify-webapp
       artifact-name: site-sbom
-    # Environment secrets reach a reusable workflow only through inherit. The
-    # called workflow is our own and reads only SECURE_SBOM_API_KEY.
-    secrets: inherit # zizmor: ignore[secrets-inherit]
+    # Replaced by the prod environment's secret inside the workflow.
+    secrets:
+      SECURE_SBOM_API_KEY: ${{ secrets.SECURE_SBOM_API_KEY }}
 
   deploy-qa:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
