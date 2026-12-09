@@ -39,12 +39,9 @@ jobs:
       build-env: |
         VITE_APP_ENV=qa
         VITE_INGEST_URL=/
-      # Resolved from the qa environment's variables by the shared workflow.
+      # Required variables of the qa environment.
       build-env-vars: |
-        VITE_KEY_REGISTRY_URL=KEY_REGISTRY_URL
-        VITE_GA_MEASUREMENT_ID=GA_MEASUREMENT_ID
-        VITE_SIGNUP_URL=SIGNUP_URL
-        VITE_PRIVACY_URL=PRIVACY_URL
+        VITE_SECURE_SBOM_API_URL=SECURE_SBOM_API_URL
       hosting-site: sbom-verify-qa
       evidence-artifact-name: site-sbom
 
@@ -62,11 +59,9 @@ jobs:
       build-env: |
         VITE_APP_ENV=prod
         VITE_INGEST_URL=/
-      # Resolved from the prod environment's variables by the shared workflow.
+      # Required variables of the prod environment.
       build-env-vars: |
-        VITE_KEY_REGISTRY_URL=KEY_REGISTRY_URL
+        VITE_SECURE_SBOM_API_URL=SECURE_SBOM_API_URL
         VITE_GA_MEASUREMENT_ID=GA_MEASUREMENT_ID
-        VITE_SIGNUP_URL=SIGNUP_URL
-        VITE_PRIVACY_URL=PRIVACY_URL
       hosting-site: sbom-verify-prod
       evidence-artifact-name: site-sbom

@@ -14,7 +14,7 @@ export type RegistryResult =
 const KEY_TYPES = new Set<KeyType>(['signing', 'attestation', 'demo'])
 
 export function registryBaseUrl(): string {
-  return (import.meta.env.VITE_KEY_REGISTRY_URL || '/registry').replace(
+  return (import.meta.env.VITE_SECURE_SBOM_API_URL || '/registry').replace(
     /\/+$/,
     '',
   )

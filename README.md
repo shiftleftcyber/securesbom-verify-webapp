@@ -88,11 +88,10 @@ v1.2.0 published the WebAssembly build as `securesbom-verifier.wasm.wasm`, so `a
 
 `.github/workflows/deploy.yml` deploys pushes to `main` to QA, and production through a reviewed manual dispatch from `main` (protected `prod` environment), using the shared [`supply-chain-workflows`](https://github.com/shiftleftcyber/supply-chain-workflows). Telemetry posts to `/v1/*`, which Firebase Hosting rewrites to the ingest service. Security headers, including the Content Security Policy, are in `firebase.json`.
 
-Settings live in the `qa` and `prod` GitHub environments, and the shared workflow reads them inside the deploy job:
+Deploy settings come only from the `qa` and `prod` GitHub environments; a missing or invalid one fails the deploy. Do not define these names as repository variables.
 
-- `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` and `FIREBASE_SERVICE_ACCOUNT` (the environment's deployer).
-- `KEY_REGISTRY_URL`: the SecureSBOM API for that environment. Add its origin to `connect-src` in `firebase.json`.
-- Optional: `GA_MEASUREMENT_ID` (a `G-` ID), `SIGNUP_URL`, `PRIVACY_URL`.
+- Both environments: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_SERVICE_ACCOUNT` (that environment's deployer) and `SECURE_SBOM_API_URL` (that environment's SecureSBOM API, whose origin must be in `connect-src` in `firebase.json`).
+- `prod` only: `GA_MEASUREMENT_ID` (the `G-` measurement ID).
 
 `SECURE_SBOM_SIGNING_KEY_ID` and the `SECURE_SBOM_API_KEY` secret, used to sign the site's own SBOM, stay at repository or organization level.
 

@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
   // The key registry does not send CORS headers for localhost, so the dev
   // server proxies it. Production calls the registry directly.
   const registryTarget =
-    env.DEV_KEY_REGISTRY_TARGET ||
+    env.DEV_SECURE_SBOM_API_TARGET ||
     'https://secure-sbom-api-prod-gateway-dhncnyq8.uc.gateway.dev'
 
   return {
