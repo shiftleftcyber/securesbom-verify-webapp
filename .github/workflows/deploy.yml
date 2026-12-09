@@ -12,22 +12,33 @@ on:
 permissions: {}
 
 jobs:
-  sbom:
+  sbom-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
     uses: shiftleftcyber/supply-chain-workflows/.github/workflows/source-sbom-node.yml@v1
     with:
+      environment: qa
       node-version: '24'
       required-only: true
-      secure-sbom-signing-key-id: ${{ vars.SECURE_SBOM_SIGNING_KEY_ID }}
       file-prefix: securesbom-verify-webapp
       artifact-name: site-sbom
-    secrets:
-      secure-sbom-api-key: ${{ secrets.SECURE_SBOM_API_KEY }}
+
+  sbom-prod:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: shiftleftcyber/supply-chain-workflows/.github/workflows/source-sbom-node.yml@v1
+    with:
+      environment: prod
+      node-version: '24'
+      required-only: true
+      file-prefix: securesbom-verify-webapp
+      artifact-name: site-sbom
 
   deploy-qa:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: sbom
+    needs: sbom-qa
     permissions:
       contents: read
       id-token: write
@@ -47,7 +58,7 @@ jobs:
 
   deploy-prod:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: sbom
+    needs: sbom-prod
     permissions:
       contents: read
       id-token: write
