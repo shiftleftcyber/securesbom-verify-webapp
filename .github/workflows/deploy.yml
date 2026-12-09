@@ -12,22 +12,33 @@ on:
 permissions: {}
 
 jobs:
-  sbom:
+  sbom-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
     uses: shiftleftcyber/supply-chain-workflows/.github/workflows/source-sbom-node.yml@v1
     with:
+      environment: qa
       node-version: '24'
       required-only: true
-      secure-sbom-signing-key-id: ${{ vars.SECURE_SBOM_SIGNING_KEY_ID }}
       file-prefix: securesbom-verify-webapp
       artifact-name: site-sbom
-    secrets:
-      secure-sbom-api-key: ${{ secrets.SECURE_SBOM_API_KEY }}
+
+  sbom-prod:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: shiftleftcyber/supply-chain-workflows/.github/workflows/source-sbom-node.yml@v1
+    with:
+      environment: prod
+      node-version: '24'
+      required-only: true
+      file-prefix: securesbom-verify-webapp
+      artifact-name: site-sbom
 
   deploy-qa:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: sbom
+    needs: sbom-qa
     permissions:
       contents: read
       id-token: write
@@ -38,19 +49,16 @@ jobs:
       build-script: build:release
       build-env: |
         VITE_APP_ENV=qa
-        VITE_KEY_REGISTRY_URL=${{ vars.KEY_REGISTRY_URL }}
         VITE_INGEST_URL=/
-        VITE_SIGNUP_URL=${{ vars.SIGNUP_URL }}
-        VITE_PRIVACY_URL=${{ vars.PRIVACY_URL }}
-      firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
+      # Required variables of the qa environment.
+      build-env-vars: |
+        VITE_SECURE_SBOM_API_URL=SECURE_SBOM_API_URL
       hosting-site: sbom-verify-qa
-      workload-identity-provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
-      service-account: ${{ vars.FIREBASE_QA_DEPLOY_SERVICE_ACCOUNT }}
       evidence-artifact-name: site-sbom
 
   deploy-prod:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: sbom
+    needs: sbom-prod
     permissions:
       contents: read
       id-token: write
@@ -61,13 +69,10 @@ jobs:
       build-script: build:release
       build-env: |
         VITE_APP_ENV=prod
-        VITE_KEY_REGISTRY_URL=${{ vars.KEY_REGISTRY_URL }}
         VITE_INGEST_URL=/
-        VITE_GA_MEASUREMENT_ID=${{ vars.GA_MEASUREMENT_ID }}
-        VITE_SIGNUP_URL=${{ vars.SIGNUP_URL }}
-        VITE_PRIVACY_URL=${{ vars.PRIVACY_URL }}
-      firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
+      # Required variables of the prod environment.
+      build-env-vars: |
+        VITE_SECURE_SBOM_API_URL=SECURE_SBOM_API_URL
+        VITE_GA_MEASUREMENT_ID=GA_MEASUREMENT_ID
       hosting-site: sbom-verify-prod
-      workload-identity-provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
-      service-account: ${{ vars.FIREBASE_PROD_DEPLOY_SERVICE_ACCOUNT }}
       evidence-artifact-name: site-sbom
