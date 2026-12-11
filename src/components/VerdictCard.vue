@@ -7,6 +7,7 @@ import {
   Shield,
   ShieldCheck,
   ShieldX,
+  TriangleAlert,
 } from '@lucide/vue'
 import { computed } from 'vue'
 
@@ -31,6 +32,7 @@ const toneClasses: Record<Tone, string> = {
 }
 
 const icon = computed(() => {
+  if (outcome.value?.problem) return TriangleAlert
   switch (copy.value?.tone) {
     case 'success':
       return ShieldCheck
@@ -175,7 +177,11 @@ function onPrint() {
             Public key fetched from the SecureSBOM key registry
           </dd>
         </template>
-        <template v-if="outcome.detail && outcome.tier === 'malformed'">
+        <template
+          v-if="
+            outcome.detail && (outcome.tier === 'malformed' || outcome.problem)
+          "
+        >
           <dt class="text-ink-600">Details</dt>
           <dd class="break-words font-mono text-xs leading-5 text-ink-950">
             {{ outcome.detail }}

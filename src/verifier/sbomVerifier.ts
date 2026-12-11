@@ -35,6 +35,7 @@ function parseEnvelope(text: string): DetachedEnvelope | undefined {
     const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== 'object' || parsed === null) return undefined
     const obj = parsed as Record<string, unknown>
+    if (typeof obj.value !== 'string' || !obj.value) return undefined
     return {
       keyId: typeof obj.keyId === 'string' ? obj.keyId : undefined,
       publicKey:
@@ -45,6 +46,24 @@ function parseEnvelope(text: string): DetachedEnvelope | undefined {
   } catch {
     return undefined
   }
+}
+
+/**
+ * An ECDSA signature in base64 or base64url: DER (starts with a SEQUENCE
+ * byte) or raw r||s for P-256, P-384 or P-521.
+ */
+function looksLikeBase64Signature(text: string): boolean {
+  const compact = text.replace(/\s+/g, '')
+  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(compact)) return false
+  let bytes: string
+  try {
+    bytes = atob(
+      compact.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, ''),
+    )
+  } catch {
+    return false
+  }
+  return bytes.charCodeAt(0) === 0x30 || [64, 96, 132].includes(bytes.length)
 }
 
 export function createSbomVerifier(
@@ -90,21 +109,27 @@ export function createSbomVerifier(
 
       if (detection.format === 'cyclonedx') {
         if (signature) {
+          mode = 'cyclonedx-detached'
           envelope = parseEnvelope(signature)
           if (!envelope) {
-            return finish('unsupported', {
-              detail:
-                'Detached CycloneDX signatures are JSON signature objects (JSF), not base64 text.',
+            return finish('malformed', {
+              mode,
+              problem: 'signature-unreadable',
             })
           }
-          mode = 'cyclonedx-detached'
         } else if (detection.embedded) {
           mode = 'cyclonedx-embedded'
         }
       } else if (detection.format === 'aibom') {
         if (detection.embedded) mode = 'aibom-embedded'
-      } else if (detection.format === 'spdx2') {
-        if (signature) mode = 'spdx-detached'
+      } else if (detection.format === 'spdx2' && signature) {
+        mode = 'spdx-detached'
+        if (!looksLikeBase64Signature(signature)) {
+          return finish('malformed', {
+            mode,
+            problem: 'signature-unreadable',
+          })
+        }
       }
 
       if (!mode) return finish('unsigned')
@@ -138,14 +163,30 @@ export function createSbomVerifier(
         } else if (input.key?.kind === 'keyId') {
           key = await fromRegistry(input.key.value)
         }
-      } catch {
+      } catch (err) {
         return finish('needs-key', {
           mode,
-          detail: 'The public key you provided could not be read.',
+          keySource: 'provided',
+          problem: 'key-unreadable',
+          detail: err instanceof Error ? err.message : undefined,
         })
       }
 
-      if (!key && documentKeyId && input.key?.kind !== 'keyId') {
+      // A key id the visitor typed is the key they asked for, so a failed
+      // lookup is reported rather than replaced by the document's own key.
+      if (!key && input.key?.kind === 'keyId') {
+        return finish('needs-key', {
+          mode,
+          signer: { keyId: input.key.value.trim() },
+          // fromRegistry set keyLookup, which TypeScript cannot see.
+          problem:
+            (keyLookup as KeyLookup) === 'not_found'
+              ? 'key-id-not-found'
+              : undefined,
+        })
+      }
+
+      if (!key && documentKeyId) {
         key = await fromRegistry(documentKeyId)
       }
       if (!key && embeddedJwk) {
@@ -199,10 +240,17 @@ export function createSbomVerifier(
           return finish(tier, { ...common, algorithm: response.algorithm })
         }
         case 'signature_invalid':
-        case 'missing_signature':
           return finish('invalid', common)
+        case 'missing_signature':
+          return finish('malformed', {
+            ...common,
+            problem: 'signature-unreadable',
+          })
         case 'invalid_key':
-          return finish('needs-key', common)
+          return finish('needs-key', {
+            ...common,
+            problem: key.source === 'provided' ? 'key-unreadable' : undefined,
+          })
         default:
           return finish('malformed', common)
       }

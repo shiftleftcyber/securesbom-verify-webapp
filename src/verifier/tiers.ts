@@ -1,5 +1,5 @@
 import { formatLabel } from './detect'
-import type { Tier, VerificationOutcome } from './types'
+import type { InputProblem, Tier, VerificationOutcome } from './types'
 
 export type Tone = 'success' | 'warning' | 'danger' | 'neutral'
 
@@ -16,8 +16,47 @@ const signerName = (o: VerificationOutcome) => {
   return name || domain || 'a SecureSBOM customer'
 }
 
+function signatureHint(o: VerificationOutcome): string {
+  switch (o.mode) {
+    case 'cyclonedx-detached':
+      return 'A detached CycloneDX signature is a JSON signature object (JSF) with "algorithm" and "value" fields, usually a .jsf.json file. Check that you pasted all of it.'
+    case 'spdx-detached':
+      return 'A detached SPDX signature is base64 text, usually a .sig file. Check that you pasted all of it.'
+    default:
+      return 'The signature embedded in the SBOM is incomplete or could not be decoded.'
+  }
+}
+
+/** Wording when an input the visitor gave could not be used. */
+function describeProblem(
+  problem: InputProblem,
+  o: VerificationOutcome,
+): TierCopy {
+  switch (problem) {
+    case 'signature-unreadable':
+      return {
+        tone: 'danger',
+        title: 'The signature could not be read',
+        body: signatureHint(o),
+      }
+    case 'key-unreadable':
+      return {
+        tone: 'danger',
+        title: 'The public key could not be read',
+        body: 'Paste a PEM public key (-----BEGIN PUBLIC KEY-----) or an EC JWK on P-256, P-384 or P-521.',
+      }
+    case 'key-id-not-found':
+      return {
+        tone: 'danger',
+        title: 'Key id not found',
+        body: 'No key with this id is registered with SecureSBOM. Check the id, or provide the signer’s public key instead.',
+      }
+  }
+}
+
 /** Result wording for each trust tier (ADR 0001, D5). */
 export function describe(o: VerificationOutcome): TierCopy {
+  if (o.problem) return describeProblem(o.problem, o)
   const format = `${formatLabel[o.format]}${o.specVersion ? ` ${o.specVersion}` : ''}`
   const copy: Record<Tier, () => TierCopy> = {
     registered: () => ({

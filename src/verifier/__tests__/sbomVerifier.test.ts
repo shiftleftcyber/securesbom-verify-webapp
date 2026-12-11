@@ -122,13 +122,101 @@ describe('createSbomVerifier', () => {
     })
   })
 
-  it('rejects base64 detached signatures for CycloneDX', async () => {
+  it.each(['MEUCIQ==', 'dasdasd', '{"algorithm":"ES256"}'])(
+    'reports an unreadable detached CycloneDX signature: %s',
+    async (signatureText) => {
+      const { verifier, runVerifier } = setup()
+      const result = await verifier.verify({
+        sbomText: cdxSigned,
+        signatureText,
+      })
+      expect(result).toMatchObject({
+        tier: 'malformed',
+        mode: 'cyclonedx-detached',
+        problem: 'signature-unreadable',
+      })
+      expect(runVerifier).not.toHaveBeenCalled()
+    },
+  )
+
+  it('reports an unreadable SPDX signature instead of a mismatch', async () => {
+    const { verifier, runVerifier } = setup()
+    const result = await verifier.verify({
+      sbomText: fixture('registered', 'sample.spdx.json'),
+      signatureText: 'dasdasd',
+      key: { kind: 'pem', value: registeredPem },
+    })
+    expect(result).toMatchObject({
+      tier: 'malformed',
+      problem: 'signature-unreadable',
+    })
+    expect(runVerifier).not.toHaveBeenCalled()
+  })
+
+  it('reports a signature the verifier could not decode', async () => {
+    const { verifier } = setup({
+      response: {
+        valid: false,
+        code: 'missing_signature',
+        message: 'malformed signature object',
+      },
+      registry: hit('signing'),
+    })
+    const result = await verifier.verify({ sbomText: cdxSigned })
+    expect(result).toMatchObject({
+      tier: 'malformed',
+      problem: 'signature-unreadable',
+      detail: 'malformed signature object',
+    })
+  })
+
+  it('reports a provided public key the verifier cannot parse', async () => {
+    const { verifier, lookupKey } = setup({
+      response: {
+        valid: false,
+        code: 'invalid_key',
+        message: 'public key must be PEM encoded',
+      },
+    })
+    const result = await verifier.verify({
+      sbomText: cdxSigned,
+      key: { kind: 'pem', value: 'fdfsdfd' },
+    })
+    expect(lookupKey).not.toHaveBeenCalled()
+    expect(result).toMatchObject({
+      tier: 'needs-key',
+      keySource: 'provided',
+      problem: 'key-unreadable',
+    })
+  })
+
+  it('reports an unreadable JWK without calling the verifier', async () => {
     const { verifier, runVerifier } = setup()
     const result = await verifier.verify({
       sbomText: cdxSigned,
-      signatureText: 'MEUCIQ==',
+      key: { kind: 'jwk', value: '{"kty":"RSA"}' },
     })
-    expect(result.tier).toBe('unsupported')
+    expect(result).toMatchObject({
+      tier: 'needs-key',
+      problem: 'key-unreadable',
+    })
+    expect(runVerifier).not.toHaveBeenCalled()
+  })
+
+  it('reports a typed key id that is not registered instead of using the embedded key', async () => {
+    const { verifier, runVerifier } = setup({
+      registry: { status: 'not_found' },
+    })
+    const result = await verifier.verify({
+      sbomText: cdxSigned,
+      key: { kind: 'keyId', value: 'fdsfsd' },
+    })
+    expect(result).toMatchObject({
+      tier: 'needs-key',
+      keyLookup: 'not_found',
+      problem: 'key-id-not-found',
+      signer: { keyId: 'fdsfsd' },
+    })
     expect(runVerifier).not.toHaveBeenCalled()
   })
 
