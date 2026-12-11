@@ -94,6 +94,13 @@ export type Tier =
   | 'unsupported'
   | 'malformed'
 
+/**
+ * Why an input the visitor gave could not be used. It only changes the
+ * wording; the tier stays one of the tiers above.
+ */
+export type InputProblem =
+  'signature-unreadable' | 'key-unreadable' | 'key-id-not-found'
+
 export interface VerificationOutcome {
   tier: Tier
   format: SbomFormat
@@ -103,6 +110,7 @@ export interface VerificationOutcome {
   keyLookup: KeyLookup
   signer?: Signer
   algorithm?: string
+  problem?: InputProblem
   /** Short technical reason from the verifier or the detection step. */
   detail?: string
   durationMs: number
