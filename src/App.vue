@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { ExternalLink, GitCompare, Lock, RotateCcw } from '@lucide/vue'
-import { defineAsyncComponent, onMounted, ref } from 'vue'
+import {
+  Braces,
+  ExternalLink,
+  GitCompare,
+  Lock,
+  RotateCcw,
+  Trash2,
+} from '@lucide/vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 
 import ConsentBanner from '@/components/ConsentBanner.vue'
 import CtaPanel from '@/components/CtaPanel.vue'
@@ -19,8 +26,38 @@ const SbomEditor = defineAsyncComponent(
   () => import('@/components/SbomEditor.vue'),
 )
 
-const { sbomText, original, edited, reset } = useVerification()
+const {
+  sbomText,
+  signatureText,
+  keyText,
+  keyIdText,
+  original,
+  edited,
+  reset,
+  clear,
+  format,
+} = useVerification()
 const showDiff = ref(false)
+const formatError = ref('')
+const hasInput = computed(() =>
+  Boolean(
+    sbomText.value || signatureText.value || keyText.value || keyIdText.value,
+  ),
+)
+
+// Any edit makes a stale "Not valid JSON" message misleading.
+watch(sbomText, () => (formatError.value = ''))
+
+function prettyPrint() {
+  formatError.value = format() ? '' : 'Not valid JSON'
+}
+
+function clearAll() {
+  clear()
+  showDiff.value = false
+  formatError.value = ''
+}
+
 const usageNotice = gaEnabled
   ? 'We collect anonymous usage statistics, never SBOM contents, and use Google Analytics to understand how people use this site.'
   : 'We collect anonymous usage statistics, never SBOM contents.'
@@ -95,8 +132,26 @@ onMounted(() => {
             <div
               class="flex items-center justify-between gap-2 border-b border-border-200 bg-cloud-50 px-3 py-2"
             >
-              <span class="text-xs font-semibold text-ink-600">SBOM</span>
+              <span class="text-xs font-semibold text-ink-600">
+                SBOM
+                <span
+                  v-if="formatError"
+                  class="ml-2 font-normal text-danger-600"
+                  role="alert"
+                  >{{ formatError }}</span
+                >
+              </span>
               <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  :disabled="!sbomText.trim()"
+                  class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-ink-600 hover:bg-white disabled:opacity-40"
+                  title="Pretty-print the JSON. The signature stays valid."
+                  @click="prettyPrint"
+                >
+                  <Braces class="size-3.5" aria-hidden="true" />
+                  Format
+                </button>
                 <button
                   type="button"
                   :disabled="!edited"
@@ -115,6 +170,16 @@ onMounted(() => {
                 >
                   <RotateCcw class="size-3.5" aria-hidden="true" />
                   Reset
+                </button>
+                <button
+                  type="button"
+                  :disabled="!hasInput"
+                  class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-ink-600 hover:bg-white disabled:opacity-40"
+                  title="Clear the SBOM, signature, public key and key id"
+                  @click="clearAll"
+                >
+                  <Trash2 class="size-3.5" aria-hidden="true" />
+                  Clear all
                 </button>
               </div>
             </div>

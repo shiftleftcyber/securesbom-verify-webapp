@@ -173,6 +173,31 @@ function clear() {
   outcome.value = undefined
 }
 
+function prettyPrint(text: string): string | undefined {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2)
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Pretty-prints the SBOM. Signatures cover the RFC 8785 canonical form, so
+ * whitespace changes keep them valid. The original is formatted too so that
+ * "Show changes" still shows only real edits. Returns false if the SBOM is
+ * not valid JSON.
+ */
+function format(): boolean {
+  const formatted = prettyPrint(sbomText.value)
+  if (formatted === undefined) return false
+  const formattedOriginal = prettyPrint(original.value.sbom)
+  if (formattedOriginal !== undefined) {
+    original.value = { ...original.value, sbom: formattedOriginal }
+  }
+  sbomText.value = formatted
+  return true
+}
+
 const edited = computed(
   () =>
     sbomText.value !== original.value.sbom ||
@@ -195,5 +220,6 @@ export function useVerification() {
     setInput,
     reset,
     clear,
+    format,
   }
 }
