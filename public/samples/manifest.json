@@ -27,7 +27,7 @@
         "SPDX",
         "Detached"
       ],
-      "keyId": "b28a8abe-a794-4221-8e9c-f13c5fe39844",
+      "keyId": "f9f32eaa-b909-449c-8a1b-d20450a5d124",
       "files": {
         "sbom": "samples/spdx-detached/sbom.json",
         "signature": "samples/spdx-detached/signature.sig"
