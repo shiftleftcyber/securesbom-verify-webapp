@@ -23,7 +23,7 @@ describe('detect', () => {
   })
 
   it('detects AI-SBOM signatures in metadata', () => {
-    const result = detect(fixture('registered', 'sample.aibom.signed.json'))
+    const result = detect(fixture('formats', 'aibom.signed.json'))
     expect(result.format).toBe('aibom')
     expect(result.embedded?.location).toBe('metadata.sbomAuthorSignature')
   })
