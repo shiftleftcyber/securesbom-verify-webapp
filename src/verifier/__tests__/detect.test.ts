@@ -17,13 +17,14 @@ describe('detect', () => {
     expect(result.embedded).toMatchObject({
       location: 'signature',
       algorithm: 'ES256',
-      keyId: 'b28a8abe-a794-4221-8e9c-f13c5fe39844',
+      // Any registered key; the samples are re-signed when the key changes.
+      keyId: expect.stringMatching(/^[0-9a-f-]{36}$/),
     })
     expect(result.embedded?.publicKeyJwk?.kty).toBe('EC')
   })
 
   it('detects AI-SBOM signatures in metadata', () => {
-    const result = detect(fixture('registered', 'sample.aibom.signed.json'))
+    const result = detect(fixture('formats', 'aibom.signed.json'))
     expect(result.format).toBe('aibom')
     expect(result.embedded?.location).toBe('metadata.sbomAuthorSignature')
   })

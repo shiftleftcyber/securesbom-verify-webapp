@@ -1,8 +1,7 @@
 // Builds the sample gallery in public/samples/ from fixtures/.
 //
-// - fixtures/registered/: real signatures by ShiftLeftCyber's registered key
-//   (from securesbom-verifier's offline samples).
-// - fixtures/demo/: signatures by the shared demo key (scripts/sign-samples.mjs).
+// - fixtures/registered/: real signatures by this site's registered SecureSBOM
+//   key (scripts/sign-samples.mjs).
 // - Lesson samples are derived from those. The "self-asserted" lesson is signed
 //   here with a throwaway key so it can never resolve in the key registry; that
 //   signing code is test tooling only and is checked by the real verifier in
@@ -30,7 +29,7 @@ const samples = []
 /**
  * @param {object} sample
  * @param {string} sample.id
- * @param {string} sample.group      "Signed SBOMs" | "Lessons" | "Demo key"
+ * @param {string} sample.group      "Signed SBOMs" | "Lessons"
  * @param {string} sample.title
  * @param {string} sample.lesson     one line: what this teaches
  * @param {string} sample.expect     expected tier
@@ -73,7 +72,7 @@ function add(sample) {
   })
 }
 
-// --- Registered signer: ShiftLeftCyber Inc. -------------------------------
+// --- Registered signer ------------------------------------------------------
 const registeredKey = read('registered', 'pubkey.pem')
 const cdxSigned = read('registered', 'sample.cdx.signed.json')
 const cdxDoc = JSON.parse(cdxSigned)
@@ -89,34 +88,6 @@ add({
   mode: 'cyclonedx-embedded',
   tags: ['CycloneDX', 'Embedded'],
   sbom: cdxSigned,
-  testKey: registeredKey,
-})
-
-const { signature: cdxEnvelope, ...cdxUnsigned } = cdxDoc
-add({
-  id: 'cyclonedx-detached',
-  group: 'Signed SBOMs',
-  title: 'CycloneDX 1.6, detached signature',
-  lesson:
-    'The SBOM stays untouched; the JSON signature object is shipped next to it.',
-  expect: 'registered',
-  mode: 'cyclonedx-detached',
-  tags: ['CycloneDX', 'Detached'],
-  sbom: pretty(cdxUnsigned),
-  signature: pretty(cdxEnvelope),
-  testKey: registeredKey,
-})
-
-add({
-  id: 'aibom-embedded',
-  group: 'Signed SBOMs',
-  title: 'AI-SBOM, embedded signature',
-  lesson:
-    'AI-SBOMs carry the author signature in metadata.sbomAuthorSignature.',
-  expect: 'registered',
-  mode: 'aibom-embedded',
-  tags: ['AI-SBOM', 'Embedded'],
-  sbom: read('registered', 'sample.aibom.signed.json'),
   testKey: registeredKey,
 })
 
@@ -136,29 +107,8 @@ add({
 })
 
 // --- Lessons ---------------------------------------------------------------
-const reverseKeys = (value) => {
-  if (Array.isArray(value)) return value.map(reverseKeys)
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value)
-        .reverse()
-        .map(([k, v]) => [k, reverseKeys(v)]),
-    )
-  }
-  return value
-}
-add({
-  id: 'lesson-reformatted',
-  group: 'Lessons',
-  title: 'Reformatted, still valid',
-  lesson:
-    'Whitespace and key order changed after signing. Canonicalization (RFC 8785) means the signature still holds.',
-  expect: 'registered',
-  mode: 'cyclonedx-embedded',
-  tags: ['Canonicalization'],
-  sbom: `${JSON.stringify(reverseKeys(cdxDoc), null, 4)}\n`,
-  testKey: registeredKey,
-})
+const cdxUnsigned = structuredClone(cdxDoc)
+delete cdxUnsigned.signature
 
 const tampered = structuredClone(cdxDoc)
 tampered.components[0].version = `${tampered.components[0].version ?? '1.0.0'}-patched`
@@ -230,38 +180,6 @@ add({
   sbom: pretty(selfDoc),
   testKey: selfKey.publicKey.export({ type: 'spki', format: 'pem' }),
 })
-
-// --- Demo key (optional, produced by scripts/sign-samples.mjs) --------------
-const demoIndexPath = path.join(fixtures, 'demo', 'index.json')
-if (fs.existsSync(demoIndexPath)) {
-  const demo = JSON.parse(fs.readFileSync(demoIndexPath, 'utf8'))
-  const demoKey = read('demo', 'pubkey.pem')
-  for (const s of demo.samples) {
-    const sbomText = read('demo', s.sbom)
-    const doc = JSON.parse(sbomText)
-    const version = doc.specVersion ?? doc.spdxVersion?.replace('SPDX-', '')
-    const format = doc.spdxVersion ? 'SPDX' : 'CycloneDX'
-    const style = s.kind.endsWith('detached') ? 'detached' : 'embedded'
-    add({
-      id: `demo-${s.sbom.replace(/\.(signed\.)?json$/, '')}-${style}`.toLowerCase(),
-      group: 'Demo key',
-      title: `${format} ${version}, ${style}`,
-      lesson:
-        'Signed with the public demo key: the math is valid, but anyone can sign with this key.',
-      expect: 'demo',
-      mode: s.kind,
-      tags: [
-        format,
-        style === 'detached' ? 'Detached' : 'Embedded',
-        'Demo key',
-      ],
-      sbom: sbomText,
-      signature: s.signature ? read('demo', s.signature) : undefined,
-      keyId: s.kind === 'spdx-detached' ? demo.keyId : undefined,
-      testKey: demoKey,
-    })
-  }
-}
 
 fs.writeFileSync(path.join(outDir, 'manifest.json'), pretty({ samples }))
 console.log(`Wrote ${samples.length} samples to public/samples`)

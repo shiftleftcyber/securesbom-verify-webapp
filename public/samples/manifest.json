@@ -17,39 +17,6 @@
       "testKey": "samples/cyclonedx-embedded/test-key.pem"
     },
     {
-      "id": "cyclonedx-detached",
-      "group": "Signed SBOMs",
-      "title": "CycloneDX 1.6, detached signature",
-      "lesson": "The SBOM stays untouched; the JSON signature object is shipped next to it.",
-      "expect": "registered",
-      "mode": "cyclonedx-detached",
-      "tags": [
-        "CycloneDX",
-        "Detached"
-      ],
-      "files": {
-        "sbom": "samples/cyclonedx-detached/sbom.json",
-        "signature": "samples/cyclonedx-detached/signature.jsf.json"
-      },
-      "testKey": "samples/cyclonedx-detached/test-key.pem"
-    },
-    {
-      "id": "aibom-embedded",
-      "group": "Signed SBOMs",
-      "title": "AI-SBOM, embedded signature",
-      "lesson": "AI-SBOMs carry the author signature in metadata.sbomAuthorSignature.",
-      "expect": "registered",
-      "mode": "aibom-embedded",
-      "tags": [
-        "AI-SBOM",
-        "Embedded"
-      ],
-      "files": {
-        "sbom": "samples/aibom-embedded/sbom.json"
-      },
-      "testKey": "samples/aibom-embedded/test-key.pem"
-    },
-    {
       "id": "spdx-detached",
       "group": "Signed SBOMs",
       "title": "SPDX 2.3, detached signature",
@@ -60,27 +27,12 @@
         "SPDX",
         "Detached"
       ],
-      "keyId": "b28a8abe-a794-4221-8e9c-f13c5fe39844",
+      "keyId": "f9f32eaa-b909-449c-8a1b-d20450a5d124",
       "files": {
         "sbom": "samples/spdx-detached/sbom.json",
         "signature": "samples/spdx-detached/signature.sig"
       },
       "testKey": "samples/spdx-detached/test-key.pem"
-    },
-    {
-      "id": "lesson-reformatted",
-      "group": "Lessons",
-      "title": "Reformatted, still valid",
-      "lesson": "Whitespace and key order changed after signing. Canonicalization (RFC 8785) means the signature still holds.",
-      "expect": "registered",
-      "mode": "cyclonedx-embedded",
-      "tags": [
-        "Canonicalization"
-      ],
-      "files": {
-        "sbom": "samples/lesson-reformatted/sbom.json"
-      },
-      "testKey": "samples/lesson-reformatted/test-key.pem"
     },
     {
       "id": "lesson-tampered",

@@ -83,13 +83,13 @@
   ],
   "signature": {
     "algorithm": "ES256",
-    "keyId": "7cfe2fd3-fdd9-4b0f-aa96-48218324fb35",
+    "keyId": "71ebcbad-0367-49b9-9dc3-c7546fc79c2b",
     "publicKey": {
       "kty": "EC",
-      "x": "u50e8xypg_hXaXRNhH9KjjvzpSPo749lYm6UNjiV720",
-      "y": "RgqH1dnnYYD9LV1ye1x8_fDNVu06oWpHfvglX6C0T88",
+      "x": "pnWnum0iEjhPf8iUku3skSdNwt5N5uYc5GCBbfDv0Ew",
+      "y": "6m-1HPUEelBh3oLDZReXv3TgjENLCvo2Hd7b3_feVkA",
       "crv": "P-256"
     },
-    "value": "MEUCIDp0x4zoEDAy2WKsZvzOBBSNx8T_lPsh2k68KnFI4U60AiEAtjTwL1ZALbkqc59rSsjz98tyIZ4uuvYRhOoanGjWG_E"
+    "value": "MEQCIEVoA3_I7Kmgb929f2SvnQA2hSvFBAr-ZnrSHYRF99wSAiAFvllC0rzaMpg8gwyH7oq2QN5r1B_98PbQIuBOKEIurA"
   }
 }
