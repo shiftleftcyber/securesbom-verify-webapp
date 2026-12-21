@@ -70,6 +70,8 @@ jobs:
       - name: Fetch pinned verifier
         run: node scripts/verifier.mjs fetch
 
+      # R2 implements the S3 API, so this uses the AWS CLI on the runner as an
+      # S3 client. Every request goes to R2 (AWS_ENDPOINT_URL), never to AWS.
       - name: Upload to R2
         shell: bash
         env:
@@ -90,15 +92,19 @@ jobs:
               exit 1
             fi
           done
-          endpoint="https://${ACCOUNT_ID}.r2.cloudflarestorage.com"
+          # The bucket is in R2's US jurisdiction, which has its own endpoint.
+          export AWS_ENDPOINT_URL="https://${ACCOUNT_ID}.us.r2.cloudflarestorage.com"
           digest=$(jq -r '.files["securesbom-verifier.wasm"]' verifier.lock.json)
           key="verifier/sha256/${digest}.wasm"
 
-          if aws s3api head-object --endpoint-url "$endpoint" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1; then
+          if head=$(aws s3api head-object --bucket "$BUCKET" --key "$key" 2>&1); then
             echo "${key} is already published."
             exit 0
+          elif [[ "$head" != *"(404)"* ]]; then
+            echo "$head" >&2
+            exit 1
           fi
-          aws s3api put-object --endpoint-url "$endpoint" --bucket "$BUCKET" --key "$key" \
+          aws s3api put-object --bucket "$BUCKET" --key "$key" \
             --body public/verifier/securesbom-verifier.wasm \
             --content-type application/wasm \
             --cache-control 'public, max-age=31536000, immutable' >/dev/null
