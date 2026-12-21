@@ -34,7 +34,7 @@ const pitch = computed(() => {
       return {
         id: 'default',
         title: 'Sign SBOMs your customers can verify',
-        body: 'Free verification, paid signing. SecureSBOM keys are registered so verifiers see your organisation by name.',
+        body: 'Verifying here is free. Signing is a paid SecureSBOM plan, with keys registered to your organisation so verifiers see who signed.',
       }
   }
 })
@@ -56,7 +56,7 @@ function onClick() {
       class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-action-600 px-4 py-2 text-sm font-semibold text-white hover:bg-action-700"
       @click="onClick"
     >
-      Start free signing
+      Set up SBOM signing
       <ArrowRight class="size-4" aria-hidden="true" />
     </a>
   </div>
