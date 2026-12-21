@@ -106,8 +106,11 @@ Deploy settings come only from the `qa` and `prod` GitHub environments; a missin
 - Variables in both environments: `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`, `FIREBASE_SERVICE_ACCOUNT` (that environment's deployer), `SECURE_SBOM_API_URL` (that environment's SecureSBOM API, whose origin must be in `connect-src` in `firebase.json`) and `SECURE_SBOM_SIGNING_KEY_ID` (the key that signs the site's SBOM, held in that API).
 - Secret in both environments: `SECURE_SBOM_API_KEY`, for that API.
 - `prod` only: `GA_MEASUREMENT_ID` (the `G-` measurement ID).
+- For the verifier CDN, in both environments: variables `CLOUDFLARE_ACCOUNT_ID` and `R2_BUCKET`, and secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` (an R2 token with Object Read & Write on that bucket only).
 
-Each deploy signs the site's SBOM and then deploys, both in the target environment, so a production release asks for approval twice.
+The site loads the verifier WASM from `https://cdn.securesbom.com/verifier/sha256/<digest>.wasm`, an R2 bucket, instead of Firebase Hosting, which does not serve it. Each deploy first publishes the build pinned in `verifier.lock.json` there, and the page fetches it with that digest as its integrity value, so the browser refuses anything else. Published objects are never overwritten or deleted, so pages still open on an earlier release keep working. The bucket's CORS policy must allow each site's origin.
+
+Each deploy signs the site's SBOM and publishes the verifier, then deploys, all in the target environment, so a production release asks for approval twice (the first covers signing and publishing).
 
 The gallery samples are signed with a production key, so on QA, whose registry does not hold that key, they show as self-asserted rather than registered.
 

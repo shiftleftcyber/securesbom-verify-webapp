@@ -29,8 +29,12 @@ async function load(): Promise<void> {
   )
   await import(/* @vite-ignore */ new URL('wasm_exec.js', base).href)
   const go = new self.Go()
+  // The integrity check rejects a CDN response that is not the pinned build.
+  const wasm = __VERIFIER_WASM__
+    ? fetch(__VERIFIER_WASM__.url, { integrity: __VERIFIER_WASM__.integrity })
+    : fetch(new URL('securesbom-verifier.wasm', base))
   const { instance } = await WebAssembly.instantiateStreaming(
-    fetch(new URL('securesbom-verifier.wasm', base)),
+    wasm,
     go.importObject,
   )
   void go.run(instance)
