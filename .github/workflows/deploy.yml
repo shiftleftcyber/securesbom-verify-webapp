@@ -42,9 +42,71 @@ jobs:
     secrets:
       SECURE_SBOM_API_KEY: ${{ secrets.SECURE_SBOM_API_KEY }}
 
+  # The site loads the verifier WASM from R2 (cdn.securesbom.com), not Firebase
+  # Hosting, so it costs nothing to download. Before the page that references
+  # it goes live, this uploads the build pinned in verifier.lock.json to
+  # verifier/sha256/<digest>.wasm. The key is the content's digest, so an
+  # existing object is left alone; objects are never deleted.
+  publish-verifier:
+    name: Publish verifier WASM to R2
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.event_name == 'push' && 'qa' || 'prod' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+
+      # Downloads the pinned release and fails on a digest mismatch.
+      - name: Fetch pinned verifier
+        run: node scripts/verifier.mjs fetch
+
+      - name: Upload to R2
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 does not accept the checksums newer AWS CLIs send by default.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          BUCKET: ${{ vars.R2_BUCKET }}
+          ENVIRONMENT: ${{ github.event_name == 'push' && 'qa' || 'prod' }}
+        run: |
+          set -euo pipefail
+          for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY ACCOUNT_ID BUCKET; do
+            if [ -z "${!name}" ]; then
+              echo "::error::${name} is not set in the ${ENVIRONMENT} environment."
+              exit 1
+            fi
+          done
+          endpoint="https://${ACCOUNT_ID}.r2.cloudflarestorage.com"
+          digest=$(jq -r '.files["securesbom-verifier.wasm"]' verifier.lock.json)
+          key="verifier/sha256/${digest}.wasm"
+
+          if aws s3api head-object --endpoint-url "$endpoint" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1; then
+            echo "${key} is already published."
+            exit 0
+          fi
+          aws s3api put-object --endpoint-url "$endpoint" --bucket "$BUCKET" --key "$key" \
+            --body public/verifier/securesbom-verifier.wasm \
+            --content-type application/wasm \
+            --cache-control 'public, max-age=31536000, immutable' >/dev/null
+          echo "Published ${key}."
+
   deploy-qa:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: sbom-qa
+    needs: [sbom-qa, publish-verifier]
     permissions:
       contents: read
       id-token: write
@@ -56,6 +118,7 @@ jobs:
       build-env: |
         VITE_APP_ENV=qa
         VITE_INGEST_URL=/
+        VITE_VERIFIER_CDN_URL=https://cdn.securesbom.com/verifier/
       # Required variables of the qa environment.
       build-env-vars: |
         VITE_SECURE_SBOM_API_URL=SECURE_SBOM_API_URL
@@ -64,7 +127,7 @@ jobs:
 
   deploy-prod:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: sbom-prod
+    needs: [sbom-prod, publish-verifier]
     permissions:
       contents: read
       id-token: write
@@ -76,6 +139,7 @@ jobs:
       build-env: |
         VITE_APP_ENV=prod
         VITE_INGEST_URL=/
+        VITE_VERIFIER_CDN_URL=https://cdn.securesbom.com/verifier/
       # Required variables of the prod environment.
       build-env-vars: |
         VITE_SECURE_SBOM_API_URL=SECURE_SBOM_API_URL
